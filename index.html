@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="clipclip">
+  <meta name="theme-color" content="#0d0d12">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <title>clipclip</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">clip<span>clip</span></div>
+    <nav class="steps" aria-label="Steps">
+      <button class="step" data-step="1">1 Music</button>
+      <button class="step" data-step="2">2 Clips</button>
+      <button class="step" data-step="3">3 Export</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Step 1: platform + music -->
+    <section id="step-1" class="panel">
+      <h2>Where will you post?</h2>
+      <div id="platforms" class="chips wrap" role="radiogroup" aria-label="Platform"></div>
+
+      <h2>Style</h2>
+      <div id="themes" class="chips wrap" role="radiogroup" aria-label="Style"></div>
+      <p id="theme-note" class="muted small"></p>
+
+      <div id="music-empty" class="dropzone">
+        <button id="pick-music" class="big">🎵 Choose music</button>
+        <p class="hint">Start with the song. Pick an mp3, m4a or wav from Files. Songs from Apple Music can't be used (they're protected).</p>
+      </div>
+
+      <div id="music-busy" class="busy" hidden>Finding the beat…</div>
+
+      <div id="music-panel" hidden>
+        <div class="row between">
+          <div class="song">
+            <div id="song-name" class="song-name"></div>
+            <div id="song-meta" class="muted small"></div>
+          </div>
+          <button id="change-music" class="link">Change</button>
+        </div>
+
+        <canvas id="wave" class="wave" aria-label="Song waveform. Drag the pink part to choose where the music starts."></canvas>
+        <div class="row between small">
+          <span>Start <b id="sec-start"></b></span>
+          <span>Length <b id="sec-len"></b></span>
+          <span>End <b id="sec-end"></b></span>
+        </div>
+        <p id="suggest-note" class="note small"></p>
+
+        <h3>How long?</h3>
+        <div id="len-chips" class="chips"></div>
+        <input id="len-range" type="range" min="5" max="60" step="1" aria-label="Length in seconds">
+        <p id="limit-note" class="muted small"></p>
+
+        <div class="row gap">
+          <button id="suggest" class="secondary">✨ Suggest best part</button>
+          <button id="from-start" class="secondary">⏮ From the beginning</button>
+        </div>
+        <button id="listen" class="secondary wide">▶ Listen</button>
+
+        <h3>Cut on the beat</h3>
+        <div id="cut-chips" class="chips seg"></div>
+        <p id="slot-summary" class="muted small"></p>
+
+        <div class="sticky">
+          <button id="to-clips" class="primary wide">Lock timing & add clips →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: fill slots -->
+    <section id="step-2" class="panel" hidden>
+      <div class="row between">
+        <div>
+          <h2 id="clips-title">Clips</h2>
+          <div id="clips-meta" class="muted small"></div>
+        </div>
+        <button id="edit-music" class="link">Edit music</button>
+      </div>
+      <p class="hint">Each slot's timing is fixed to the beat. Add clips and they fill the empty slots in order, trimmed to fit. Tap a slot to change which part of the clip is used, or to swap the clip.</p>
+      <button id="add-clips" class="big">＋ Add clips from Photos</button>
+      <div id="fill-progress" class="progress"><div></div></div>
+      <ol id="slots" class="slots"></ol>
+      <div class="sticky">
+        <button id="to-export" class="primary wide">Preview & export →</button>
+      </div>
+    </section>
+
+    <!-- Step 3: preview + export -->
+    <section id="step-3" class="panel" hidden>
+      <h2>Preview & export</h2>
+      <label class="field">Size
+        <select id="out-platform"></select>
+      </label>
+      <div class="chips seg" id="quality" role="radiogroup" aria-label="Quality">
+        <button data-q="1" aria-pressed="true">Full HD</button>
+        <button data-q="0.6667" aria-pressed="false">720p (faster)</button>
+      </div>
+      <h3>Title <span class="muted small">(optional)</span></h3>
+      <input id="title-line1" class="text" type="text" placeholder="Title, line 1" autocomplete="off">
+      <input id="title-line2" class="text" type="text" placeholder="Title, line 2" autocomplete="off">
+      <input id="title-script" class="text" type="text" placeholder="Handwritten word, e.g. Taiwan" autocomplete="off">
+      <div id="title-style" class="title-style">
+        <div class="chips seg" id="title-target" role="radiogroup" aria-label="Which text to style">
+          <button data-target="lines" aria-pressed="true">Title lines</button>
+          <button data-target="script" aria-pressed="false">Handwritten word</button>
+        </div>
+        <p class="label">Font</p>
+        <div class="fonts" id="fonts" role="radiogroup" aria-label="Font"></div>
+        <label class="field">Size <span id="title-size-value" class="muted small">100%</span>
+          <input id="title-size" type="range" min="40" max="250" step="5" value="100">
+        </label>
+        <p class="label">Position <span class="muted small">· drag the text on the preview, or use the sliders</span></p>
+        <label class="field slim">Left ↔ right
+          <input id="title-x" type="range" min="0" max="100" step="1" value="50">
+        </label>
+        <label class="field slim">Top ↕ bottom
+          <input id="title-y" type="range" min="5" max="95" step="1" value="45">
+        </label>
+        <button id="title-reset" class="link">Reset font, size and position</button>
+      </div>
+      <div class="stage"><canvas id="out"></canvas></div>
+      <div id="export-progress" class="progress"><div></div></div>
+      <p id="export-status" class="muted small"></p>
+      <div class="row gap">
+        <button id="preview" class="secondary">▶ Preview</button>
+        <button id="export" class="primary">Export video</button>
+      </div>
+      <div id="result" hidden>
+        <h3>Your video</h3>
+        <video id="result-video" controls playsinline></video>
+        <button id="save" class="primary wide">Save / Share</button>
+        <a id="download" class="link" download>Download file</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="sheet-backdrop" class="backdrop" hidden></div>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="row between">
+      <h2 id="sheet-title"></h2>
+      <button id="sheet-close" class="link">Done</button>
+    </div>
+    <div id="sheet-filled">
+      <video id="sheet-video" muted playsinline loop></video>
+      <label class="field">Use from <b id="offset-label"></b>
+        <input id="offset-range" type="range" min="0" max="1" step="0.05">
+      </label>
+      <p id="sheet-warn" class="warn small" hidden></p>
+    </div>
+    <h3>Your clips</h3>
+    <div id="library" class="library"></div>
+    <div class="row gap">
+      <button id="sheet-add" class="secondary">＋ From Photos</button>
+      <button id="sheet-remove" class="danger">Remove clip</button>
+    </div>
+  </div>
+
+  <input id="music-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
+  <input id="clips-input" type="file" accept="video/*" multiple hidden>
+  <input id="slot-input" type="file" accept="video/*" hidden>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
