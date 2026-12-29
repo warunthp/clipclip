@@ -2,6 +2,8 @@
 
 Cut phone video clips to the beat of a song, sized for Instagram, TikTok or YouTube. Runs in Safari on iPhone with no install and no build step.
 
+**Open it:** https://warunthp.github.io/clipclip/ (GitHub Pages, updated on every push to `main`). In Safari, tap Share → Add to Home Screen to use it like an app.
+
 ## How it works
 
 1. **Music first.** Pick where you'll post, then choose a song (mp3, m4a or wav from Files). The app finds the beat and suggests the strongest part of the song, starting where it gets louder. Change the length (15s / 30s / 45s / max) or drag the pink section on the waveform. "From the beginning" starts at 0:00. The music always ends on a beat and never goes over the platform's music limit.
